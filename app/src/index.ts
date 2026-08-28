@@ -453,9 +453,9 @@ app.get('/auth/gmail', (req: Request, res: Response) => {
 
 // GET /auth/gmail/callback - Handle the OAuth 2.0 redirect
 app.get('/auth/gmail/callback', async (req: Request, res: Response) => {
-  const code = req.query.code as string;
-  if (!code) {
-    res.status(400).send('Missing authorization code');
+  const code = req.query.code;
+  if (typeof code !== 'string') {
+    res.status(400).send('Invalid authorization code format');
     return;
   }
 
@@ -520,7 +520,7 @@ app.get('/auth/gmail/callback', async (req: Request, res: Response) => {
 
 // POST /webhook (Public, called by Google Drive Push Notification)
 app.post('/webhook', async (req: Request, res: Response) => {
-  console.log('Received webhook headers:', req.headers);
+  console.log('Received webhook headers');
   const channelId = req.headers['x-goog-channel-id'] as string;
   const resourceId = req.headers['x-goog-resource-id'] as string;
   const resourceState = req.headers['x-goog-resource-state'] as string;
@@ -568,7 +568,7 @@ app.post('/webhook', async (req: Request, res: Response) => {
 
 // POST /pubsub-worker (Private, triggered by Pub/Sub Push subscription)
 app.post('/pubsub-worker', async (req: Request, res: Response) => {
-  console.log('Pub/Sub worker triggered. Body:', req.body);
+  console.log('Pub/Sub worker triggered.');
 
   const isAuthorized = await verifyOidcToken(req);
   if (!isAuthorized) {
@@ -797,7 +797,7 @@ app.post('/pubsub-worker', async (req: Request, res: Response) => {
 
 // POST /webhooks/gmail (Private, triggered by Pub/Sub Push subscription)
 app.post('/webhooks/gmail', async (req: Request, res: Response) => {
-  console.log('Gmail webhook triggered. Body:', req.body);
+  console.log('Gmail webhook triggered.');
 
   const isAuthorized = await verifyOidcToken(req);
   if (!isAuthorized) {

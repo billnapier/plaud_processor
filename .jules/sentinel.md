@@ -16,3 +16,8 @@
 **Vulnerability:** The public unauthenticated `/webhook` endpoint was extracting HTTP headers (like `x-goog-channel-id`) and directly stuffing them into a JSON payload sent to an internal Google Cloud Pub/Sub queue without validation. This created a pathway for attackers to perform internal queue flooding or potentially trigger unhandled exceptions in the downstream worker by sending excessively large or malformed strings.
 **Learning:** Public endpoints that serve as bridges to asynchronous internal messaging queues must still rigorously validate input bounds (types, existence, length). Even if the public endpoint just forwards data, the internal queue should not be treated as a dumping ground for untrusted data.
 **Prevention:** Always validate all parameters (body, query, headers) at the very edge, before any interaction with internal state, databases, or message queues. Added length and type checks for all expected headers.
+
+## 2024-08-28 - [CRITICAL] Sensitive Data Exposure in Logs
+**Vulnerability:** The application broadly logged full request objects (`req.headers`, `req.body`) in multiple endpoints. This exposes potentially sensitive data, such as injected Authorization tokens, email contents, or internal queue payloads, to the logging system.
+**Learning:** Broadly logging entire request objects or full headers is dangerous because it captures all data, including sensitive information. Logging should be specific to the required telemetry.
+**Prevention:** Never log raw `req.headers`, `req.body`, or `req.query`. Explicitly extract and log only the safe, necessary fields.
