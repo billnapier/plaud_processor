@@ -72,3 +72,4 @@ This repository is configured with the **Qodo Code Review Agent** (PR Agent) for
 * **Configuration**: Custom repository review rules are configured in `.pr_agent.toml` at the root of the repository.
 * **API Authentication**: Configured via the `GEMINI_API_KEY` repository secret (`gh secret set GEMINI_API_KEY`).
 
+<!-- docs: minor typo fix -->
